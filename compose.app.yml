@@ -1,6 +1,6 @@
 services:
   bot:
-    image: ghcr.io/zombie-check-bot/bot:${IMAGE_TAG:-latest}
+    image: ghcr.io/zombie-check-bot/bot:${BOT__IMAGE_TAG:-latest}
     environment:
       - HTTP__ADDRESS=${BOT__HTTP__ADDRESS:-:3000}
       - DATABASE__URL=${BOT__DATABASE__URL}
