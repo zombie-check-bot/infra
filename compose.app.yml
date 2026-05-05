@@ -1,0 +1,45 @@
+services:
+  bot:
+    image: ghcr.io/zombie-check-bot/bot:${IMAGE_TAG:-latest}
+    environment:
+      - HTTP__ADDRESS=${BOT__HTTP__ADDRESS:-:3000}
+      - DATABASE__URL=${BOT__DATABASE__URL}
+      - DATABASE__CONN_MAX_IDLE_TIME=${BOT__DATABASE__CONN_MAX_IDLE_TIME:-10m}
+      - DATABASE__CONN_MAX_LIFETIME=${BOT__DATABASE__CONN_MAX_LIFETIME:-1h}
+      - DATABASE__MAX_OPEN_CONNS=${BOT__DATABASE__MAX_OPEN_CONNS:-25}
+      - DATABASE__MAX_IDLE_CONNS=${BOT__DATABASE__MAX_IDLE_CONNS:-5}
+      - TELEGRAM__TOKEN=${BOT__TELEGRAM__TOKEN}
+      - PROFILES__DEFAULT_LOCALE=${BOT__PROFILES__DEFAULT_LOCALE:-en}
+      - CONTACTS__MAX_TRUSTED_CONTACTS=${BOT__CONTACTS__MAX_TRUSTED_CONTACTS:-10}
+      - ACTIVITY__PENDING_TIME=${BOT__ACTIVITY__PENDING_TIME:-24h}
+      - ACTIVITY__DEADLINE_TIME=${BOT__ACTIVITY__DEADLINE_TIME:-72h}
+      - NOTIFICATIONS__ALIVE_CHECK_COOLDOWN=${BOT__NOTIFICATIONS__ALIVE_CHECK_COOLDOWN:-1h}
+      - NOTIFICATIONS__TRUSTED_ALERT_COOLDOWN=${BOT__NOTIFICATIONS__TRUSTED_ALERT_COOLDOWN:-6h}
+      - SCHEDULER__CHECK_INTERVAL=${BOT__SCHEDULER__CHECK_INTERVAL:-5m}
+    networks:
+      - internal
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+    labels:
+      - "prometheus.io/scrape=true"
+      - "prometheus.io/port=3000"
+      - "prometheus.io/job=bot"
+
+networks:
+  public:
+    external: true
+  internal:
+    external: true
